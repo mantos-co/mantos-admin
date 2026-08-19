@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mantos — admin panel
 
-## Getting Started
+Next.js (App Router) internal tool for managing the content shown on the [public site](https://github.com/TJaqui/mantos). Talks directly to the [backend API](https://github.com/TJaqui/mantos-back) from the browser (cookie-based auth), and manages Projects, Team cards, and login accounts.
 
-First, run the development server:
+## Setup
 
-```bash
+```
+cp .env.local.example .env.local   # set NEXT_PUBLIC_API_URL to your backend's URL
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Runs on `http://localhost:3001` by default (see `package.json`). Requires the backend API to be running, and its `ADMIN_ORIGIN` env var to match wherever this app is served from (for CORS).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Permissions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Superadmin** — full access: create/edit/delete any project or team card, manage login accounts (`/users`).
+- **Team member** — can edit their own team card, and can create/edit/delete only the projects they're credited on. Enforced server-side on every request, not just hidden in this UI.
 
-## Learn More
+Accounts are created by a superadmin under `/users`, linked to an existing team card — there's no public signup.
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `app/` — `/login`, `/`, `/projects`, `/team`, `/users`, plus `new`/`[id]/edit` routes
+- `components/AuthProvider.tsx` — session state (calls `GET /api/auth/me` on load)
+- `components/ProtectedShell.tsx` — route guard + sidebar layout, optionally role-gated
+- `components/ProjectForm.tsx` / `TeamForm.tsx` — shared create/edit forms
+- `lib/api.ts` — typed fetch client (`credentials: 'include'`)
+- `lib/permissions.ts` — client-side mirror of the backend's ownership rules, used to show/hide controls
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploying
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy as a standard Next.js app (e.g. Vercel). Set `NEXT_PUBLIC_API_URL` to the deployed backend's URL, and make sure the backend's `ADMIN_ORIGIN` points back at this app's deployed URL.
