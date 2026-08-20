@@ -62,6 +62,23 @@ export const deleteTeamMember = (id: string) => request<void>(`/api/team/${id}`,
 export const fetchScholarPublications = (url: string) =>
   request<{ papers: Paper[] }>('/api/scholar/fetch', { method: 'POST', body: JSON.stringify({ url }) });
 
+// Uploads
+export async function uploadImage(file: File): Promise<{ url: string }> {
+  const formData = new FormData();
+  formData.append('image', file);
+  const res = await fetch(`${API_URL}/api/uploads`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  });
+  const isJson = res.headers.get('content-type')?.includes('application/json');
+  const payload = isJson ? await res.json() : undefined;
+  if (!res.ok) {
+    throw new ApiError(payload?.error || `Upload failed (${res.status})`, res.status);
+  }
+  return payload as { url: string };
+}
+
 // Projects
 export const listProjects = () => request<Project[]>('/api/projects');
 

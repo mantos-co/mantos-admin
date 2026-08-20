@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Paper, PersonProject, TeamMember, TeamMemberInput } from '@/lib/types';
 import { ApiError, fetchScholarPublications } from '@/lib/api';
 import StringListField from './StringListField';
+import ImageUploadField from './ImageUploadField';
 
 function toInput(member?: TeamMember): TeamMemberInput {
   return {
@@ -14,6 +15,7 @@ function toInput(member?: TeamMember): TeamMemberInput {
     affiliation: member?.affiliation ?? 'Mantos Technology Studio',
     email: member?.email ?? '',
     bio: member?.bio ?? '',
+    photoUrl: member?.photoUrl ?? '',
     scholarUrl: member?.scholarUrl ?? '',
     expertise: member?.expertise ?? [],
     papers: member?.papers ?? [],
@@ -98,6 +100,14 @@ export default function TeamForm({
   return (
     <form className="admin-form" onSubmit={handleSubmit}>
       {error && <div className="admin-error">{error}</div>}
+
+      <ImageUploadField
+        label="Portrait"
+        hint="Shown on the team card and the person's profile page. PNG, JPEG, WEBP or GIF, up to 5MB."
+        value={data.photoUrl}
+        onChange={(url) => field('photoUrl', url)}
+        aspectRatio="1 / 1"
+      />
 
       <div className="admin-field-row">
         <div className="admin-field">

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Project, ProjectInput, ProjectResult, ProjectSection, TeamMemberSummary } from '@/lib/types';
 import { ApiError } from '@/lib/api';
 import StringListField from './StringListField';
+import ImageUploadField from './ImageUploadField';
 
 const emptySections: ProjectSection[] = [
   { label: 'Problem', body: '' },
@@ -17,6 +18,7 @@ const emptyResults: ProjectResult[] = [];
 function toInput(project?: Project): ProjectInput {
   return {
     image: project?.image ?? '',
+    imageUrl: project?.imageUrl ?? '',
     domain: project?.domain ?? '',
     year: project?.year ?? '',
     title: project?.title ?? '',
@@ -132,6 +134,13 @@ export default function ProjectForm({
         />
       </div>
 
+      <ImageUploadField
+        label="Hero image"
+        hint="Shown at the top of the project page and on the project card. PNG, JPEG, WEBP or GIF, up to 5MB."
+        value={data.imageUrl}
+        onChange={(url) => field('imageUrl', url)}
+      />
+
       <div className="admin-field">
         <label htmlFor="image">Hero image caption</label>
         <input
@@ -141,7 +150,9 @@ export default function ProjectForm({
           value={data.image}
           onChange={(e) => field('image', e.target.value)}
         />
-        <span className="admin-hint">Shown as a placeholder caption until real imagery is added.</span>
+        <span className="admin-hint">
+          Alt text / caption. Shown as placeholder text if no hero image is uploaded above.
+        </span>
       </div>
 
       <div className="admin-field-row">
