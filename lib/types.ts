@@ -43,12 +43,15 @@ export interface ProjectResult {
   label: string;
 }
 
+export type ProjectCategory = 'product' | 'research' | 'service';
+
 export interface Project {
   _id: string;
   slug: string;
   image: string;
   imageUrl: string;
   domain: string;
+  category: ProjectCategory;
   year: string;
   title: string;
   body: string;

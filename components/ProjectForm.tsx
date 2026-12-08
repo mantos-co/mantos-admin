@@ -20,6 +20,7 @@ function toInput(project?: Project): ProjectInput {
     image: project?.image ?? '',
     imageUrl: project?.imageUrl ?? '',
     domain: project?.domain ?? '',
+    category: project?.category ?? 'research',
     year: project?.year ?? '',
     title: project?.title ?? '',
     body: project?.body ?? '',
@@ -105,6 +106,14 @@ export default function ProjectForm({
             value={data.domain}
             onChange={(e) => field('domain', e.target.value)}
           />
+        </div>
+        <div className="admin-field">
+          <label htmlFor="category">Category</label>
+          <select id="category" value={data.category} onChange={(e) => field('category', e.target.value)}>
+            <option value="product">Product</option>
+            <option value="research">Research</option>
+            <option value="service">Service</option>
+          </select>
         </div>
         <div className="admin-field">
           <label htmlFor="year">Year</label>
